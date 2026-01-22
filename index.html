@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>SmartMoney Ethiopia</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    h1, h2 { margin-top: 25px; }
+    input, button { margin: 5px; padding: 6px; }
+    label { margin-right: 10px; }
+    table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+    th, td { border: 1px solid #444; padding: 8px; text-align: center; }
+    th { background-color: #f0f0f0; }
+    .checkbox-container { margin: 5px 0; }
+  </style>
+</head>
+<body>
+
+<h1>SmartMoney Ethiopia</h1>
+
+<h2>Macroeconomic Settings</h2>
+<input id="inflation" type="number" placeholder="Inflation %">
+<input id="interest" type="number" placeholder="Interest %">
+<input id="tax" type="number" placeholder="Tax %">
+
+<h2>Optional Financial Protections</h2>
+<div class="checkbox-container">
+  <label><input type="checkbox" id="insurance"> Insurance (%)</label>
+  <input id="insuranceRate" type="number" placeholder="Insurance %">
+</div>
+<div class="checkbox-container">
+  <label><input type="checkbox" id="retirement"> Retirement (%)</label>
+  <input id="retirementRate" type="number" placeholder="Retirement %">
+</div>
+<div class="checkbox-container">
+  <label><input type="checkbox" id="accident"> Accident Risk (%)</label>
+  <input id="accidentRate" type="number" placeholder="Accident %">
+</div>
+
+<h2>Add Purchase</h2>
+<input id="item" placeholder="Item name (e.g. Car)">
+<input id="price" type="number" placeholder="Price (birr)">
+<button onclick="addPurchase()">Save Purchase</button>
+
+<h2>Financial Analysis Table</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Item</th>
+      <th>Base Price</th>
+      <th>Total Extra Cost</th>
+      <th>Final Cost (1 Year)</th>
+    </tr>
+  </thead>
+  <tbody id="table"></tbody>
+</table>
+
+<script>
+let purchases = [];
+
+function addPurchase() {
+  const item = document.getElementById("item").value;
+  const price = Number(document.getElementById("price").value);
+
+  if (!item || price <= 0) {
+    alert("Please enter a valid item and price.");
+    return;
+  }
+
+  // Get macroeconomic variables
+  const inflation = Number(document.getElementById("inflation").value) / 100;
+  const interest = Number(document.getElementById("interest").value) / 100;
+  const tax = Number(document.getElementById("tax").value) / 100;
+
+  // Calculate extra costs
+  let extraCost = price * tax;
+
+  if (document.getElementById("insurance").checked) {
+    extraCost += price * (Number(document.getElementById("insuranceRate").value) / 100);
+  }
+
+  if (document.getElementById("retirement").checked) {
+    extraCost += price * (Number(document.getElementById("retirementRate").value) / 100);
+  }
+
+  if (document.getElementById("accident").checked) {
+    extraCost += price * (Number(document.getElementById("accidentRate").value) / 100);
+  }
+
+  const baseWithExtras = price + extraCost;
+  const finalCost = baseWithExtras * (1 + inflation + interest);
+
+  // Save purchase
+  purchases.push({
+    item,
+    price,
+    extraCost,
+    finalCost
+  });
+
+  renderTable();
+  clearInputs();
+}
+
+// Render table
+function renderTable() {
+  const table = document.getElementById("table");
+  table.innerHTML = "";
+
+  purchases.forEach(p => {
+    table.innerHTML += `
+      <tr>
+        <td>${p.item}</td>
+        <td>${p.price.toLocaleString()}</td>
+        <td>${p.extraCost.toFixed(0)}</td>
+        <td>${p.finalCost.toFixed(0)}</td>
+      </tr>
+    `;
+  });
+}
+
+// Clear inputs after saving
+function clearInputs() {
+  document.getElementById("item").value = "";
+  document.getElementById("price").value = "";
+  document.getElementById("insuranceRate").value = "";
+  document.getElementById("retirementRate").value = "";
+  document.getElementById("accidentRate").value = "";
+  document.getElementById("insurance").checked = false;
+  document.getElementById("retirement").checked = false;
+  document.getElementById("accident").checked = false;
+}
+</script>
+
+</body>
+</html>
